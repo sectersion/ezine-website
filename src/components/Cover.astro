@@ -1,0 +1,22 @@
+---
+interface Props {
+  variant?: number;
+  ratio?: '4x3' | '4x5' | '16x9' | '21x9' | 'square';
+  word?: string;
+  label?: string;
+  image?: string;
+}
+
+const { variant = 0, ratio = '4x3', word, label, image } = Astro.props;
+const ratioClass = ratio === '4x3' ? '' : `cover--${ratio}`;
+---
+
+<div class={`cover ${ratioClass}`} aria-hidden="true">
+  {image ? (
+    <img class="cover__img" src={image} alt="" loading="lazy" width="800" height="600" />
+  ) : (
+    <div class={`cover__art cover__art--v${variant % 6}`}></div>
+  )}
+  {label && <span class="cover__label">{label}</span>}
+  {word && <span class="cover__word">{word}</span>}
+</div>

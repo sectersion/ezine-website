@@ -1,0 +1,30 @@
+---
+import Cover from './Cover.astro';
+
+interface Props {
+  href: string;
+  section: string;
+  title: string;
+  excerpt?: string;
+  minutes: number;
+  author?: string;
+  index?: number;
+  variant?: 'feature' | 'card';
+  image?: string;
+}
+
+const { href, section, title, excerpt, minutes, author, index = 0, variant = 'card', image } = Astro.props;
+const isFeature = variant === 'feature';
+---
+
+<a class={`${isFeature ? 'feature-card' : 'card'} reveal`} href={href} style={`--i:${index}`}>
+  <Cover ratio="16x9" variant={index} image={image} />
+  <div class={isFeature ? 'feature-card__body' : 'card__body'}>
+    <h3 class={isFeature ? 'feature-card__title' : 'card__title'}>{title}</h3>
+    {excerpt && <p class="card__text">{excerpt}</p>}
+    <p class="card__meta">
+      <span>{minutes} min read</span>
+      {author && <span>{author}</span>}
+    </p>
+  </div>
+</a>

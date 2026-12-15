@@ -1,0 +1,117 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StoryCard from '../components/StoryCard.astro';
+import MiniCard from '../components/MiniCard.astro';
+import MemberRow from '../components/MemberRow.astro';
+import Cover from '../components/Cover.astro';
+
+const stories = (await getCollection('stories')).sort((a, b) => a.data.order - b.data.order);
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+
+const lead = stories[0];
+const [feature, ...remaining] = stories.slice(1);
+const minis = remaining;
+
+const storyHref = (id: string) => `/stories/${id}/`;
+---
+
+<BaseLayout
+  title="Byte-Scized Tech, a student magazine on technology"
+  description="Byte-Scized Tech is a student magazine about technology, written and designed by the ezine class at the Liberal Arts and Science Academy in Austin, Texas."
+  ctaHref={storyHref(lead.id)}
+  ctaLabel="Read the magazine"
+>
+  <section class="wrap hero">
+    <div class="g12 hero__grid">
+      <div class="hero__copy">
+        <h1 class="t-display-xxl hero__title">{lead.data.title}</h1>
+        <p class="t-subhead hero__sub">{lead.data.dek}</p>
+        <div class="hero__row">
+          <a class="btn btn--primary btn--lg" href={storyHref(lead.id)}>Read the magazine</a>
+          <a class="btn btn--secondary btn--lg" href="#team">Meet the team</a>
+        </div>
+        <div class="hero__meta">
+          <span class="pill">By {lead.data.author}</span>
+          <span class="pill">{lead.data.readMinutes} min read</span>
+        </div>
+      </div>
+
+      <div class="hero__cover">
+        <div class="hero__stack">
+          <div class="ghost ghost--one" aria-hidden="true"></div>
+          <div class="ghost ghost--two" aria-hidden="true"></div>
+          <Cover ratio="4x5" variant={0} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="stories">
+    <div class="section-head">
+      <h2 class="t-display-lg">Stories</h2>
+    </div>
+
+    <div class="stories">
+      <StoryCard
+        variant="feature"
+        href={storyHref(feature.id)}
+        section={feature.data.section}
+        title={feature.data.title}
+        excerpt={feature.data.dek}
+        minutes={feature.data.readMinutes}
+        author={feature.data.author}
+        index={0}
+        image={feature.data.image}
+      />
+
+      <div class="stack">
+        {minis.map((story, i) => (
+          <MiniCard
+            href={storyHref(story.id)}
+            section={story.data.section}
+            title={story.data.title}
+            minutes={story.data.readMinutes}
+            index={i + 1}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="team">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="t-display-lg">The team</h2>
+      </div>
+      <div class="member-rows">
+        {team.map((member, i) => (
+          <MemberRow
+            href={`/team/${member.id}/`}
+            name={member.data.name}
+            role={member.data.role}
+            index={i}
+            image={member.data.image}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="about">
+    <div class="section-head">
+      <h2 class="t-display-lg">About the magazine</h2>
+    </div>
+    <p class="about-solo">
+      Every issue takes one idea about technology and looks at it from four directions: what it is,
+      who it changes, what it costs and what nobody says out loud.
+    </p>
+    <p class="about-solo">
+      Byte-Scized Tech is written, photographed and built by the ezine class at the Liberal Arts and
+      Science Academy in Austin, Texas. Reach the editors at
+      <a href="mailto:editors@ezine.vaultless.dev">editors@ezine.vaultless.dev</a>.
+    </p>
+    <p class="about-solo"><a href="/letter/">Read the letter from the editors</a></p>
+  </section>
+
+</BaseLayout>

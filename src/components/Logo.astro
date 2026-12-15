@@ -1,0 +1,30 @@
+---
+interface Props {
+  size?: number;
+}
+
+const { size = 34 } = Astro.props;
+---
+
+<span class="logo">
+  <svg
+    class="logo__mark"
+    width={size}
+    height={size}
+    viewBox="0 0 40 40"
+    role="img"
+    aria-label="Byte-Scized Tech"
+  >
+    <path
+      d="M9.5 0.5H29L39.5 11V30.5A9 9 0 0 1 30.5 39.5H9.5A9 9 0 0 1 0.5 30.5V9.5A9 9 0 0 1 9.5 0.5Z"
+      fill="#004346"
+      stroke="#508991"></path>
+    <rect x="9" y="16" width="5" height="15" rx="1.5" fill="#74b3ce"></rect>
+    <rect x="17.5" y="9.5" width="5" height="21.5" rx="1.5" fill="#f2f7f9"></rect>
+    <rect x="26" y="19" width="5" height="12" rx="1.5" fill="#09bc8a"></rect>
+  </svg>
+  <span class="logo__text">
+    <span class="logo__name">Byte-Scized</span>
+    <span class="logo__sub">Tech</span>
+  </span>
+</span>

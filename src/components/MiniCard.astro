@@ -1,0 +1,21 @@
+---
+import Cover from './Cover.astro';
+
+interface Props {
+  href: string;
+  section: string;
+  title: string;
+  minutes: number;
+  index?: number;
+}
+
+const { href, section, title, minutes, index = 0 } = Astro.props;
+---
+
+<a class="mini reveal" href={href} style={`--i:${index}`}>
+  <Cover ratio="square" variant={index + 2} />
+  <div>
+    <h3 class="mini__title">{title}</h3>
+    <p class="mini__meta">{minutes} min read</p>
+  </div>
+</a>

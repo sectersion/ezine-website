@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Cover from '../../components/Cover.astro';
+import MemberRow from '../../components/MemberRow.astro';
+
+export async function getStaticPaths() {
+  const team = await getCollection('team');
+  return team.map((member) => ({ params: { slug: member.id }, props: { member } }));
+}
+
+const { member } = Astro.props;
+const { Content } = await render(member);
+const { data } = member;
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const stories = (await getCollection('stories'))
+  .filter((story) => story.data.author === data.name)
+  .sort((a, b) => a.data.order - b.data.order);
+const others = team.filter((entry) => entry.id !== member.id);
+
+---
+
+<BaseLayout
+  title={`${data.name} | Byte-Scized Tech`}
+  description={data.blurb}
+  ctaHref="/#team"
+  ctaLabel="The team"
+>
+  <article>
+    <header class="wrap profile-head">
+      <a class="back" href="/#team">The team</a>
+      <div class="g12 profile-head__grid">
+        <div class="profile-head__copy">
+          <p class="kicker">{data.role}</p>
+          <h1 class="t-display-xl profile-head__name">{data.name}</h1>
+          <p class="t-subhead profile-head__blurb">{data.blurb}</p>
+        </div>
+        <div class="profile-head__art">
+          <Cover ratio="4x5" variant={data.order} image={data.image} />
+        </div>
+      </div>
+    </header>
+
+    <div class="profile-body">
+      <Content />
+    </div>
+
+    {stories.length > 0 && (
+      <section class="wrap profile-clips">
+        <h2 class="t-display-lg">In this issue</h2>
+        <ul>
+          {stories.map((story) => (
+            <li>
+              <a href={`/stories/${story.id}/`}>
+                <span>{story.data.title}</span>
+                <span class="profile-clips__meta">{story.data.readMinutes} min read</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="wrap section">
+      <div class="section-head">
+        <h2 class="t-display-lg">The rest of the team</h2>
+      </div>
+      <div class="member-rows">
+        {others.map((entry, i) => (
+          <MemberRow
+            href={`/team/${entry.id}/`}
+            name={entry.data.name}
+            role={entry.data.role}
+            index={i}
+            image={entry.data.image}
+          />
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

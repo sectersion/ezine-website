@@ -1,0 +1,21 @@
+---
+import Cover from './Cover.astro';
+
+interface Props {
+  href: string;
+  name: string;
+  role: string;
+  index?: number;
+  image?: string;
+}
+
+const { href, name, role, index = 0, image } = Astro.props;
+---
+
+<a class="member-row reveal" href={href} style={`--i:${index}`}>
+  <Cover ratio="square" variant={index + 1} image={image} />
+  <span class="member-row__text">
+    <span class="member-row__name">{name}</span>
+    <span class="member-row__role">{role}</span>
+  </span>
+</a>

@@ -1,0 +1,77 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import Cover from '../../components/Cover.astro';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('stories');
+  return stories.map((story) => ({ params: { slug: story.id }, props: { story } }));
+}
+
+const { story } = Astro.props;
+const { Content } = await render(story);
+const { data } = story;
+
+const all = (await getCollection('stories')).sort((a, b) => a.data.order - b.data.order);
+const next = all.filter((entry) => entry.id !== story.id).slice(0, 3);
+---
+
+<BaseLayout
+  title={`${data.title} | Byte-Scized Tech`}
+  description={data.dek}
+  ctaHref="/#stories"
+  ctaLabel="All stories"
+>
+  <div class="progress" aria-hidden="true"></div>
+
+  <article>
+    <header class="wrap article-head">
+      <a class="back" href="/#stories">All stories</a>
+      <p class="t-caption">{data.readMinutes} min read</p>
+      <h1 class="t-display-xl">{data.title}</h1>
+      <p class="t-subhead">{data.dek}</p>
+      <div class="article-meta">
+        <span class="pill">By {data.author}</span>
+        <span class="pill">{data.readMinutes} min read</span>
+      </div>
+
+      <div class="article-cover reveal">
+        <Cover ratio="21x9" variant={data.order} image={data.image} />
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {data.notes.length > 0 && (
+      <section class="notes">
+        <h2>Notes</h2>
+        <ol>
+          {data.notes.map((note) => <li set:html={note} />)}
+        </ol>
+      </section>
+    )}
+
+    <section class="wrap section">
+      <div class="section-head">
+        <h2 class="t-display-lg">Read next</h2>
+      </div>
+
+      <div class="stories">
+        {next.map((entry, i) => (
+          <StoryCard
+            href={`/stories/${entry.id}/`}
+            section={entry.data.section}
+            title={entry.data.title}
+            excerpt={entry.data.dek}
+            minutes={entry.data.readMinutes}
+            author={entry.data.author}
+            index={i}
+          />
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Logo from '../components/Logo.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  ctaHref?: string;
+  ctaLabel?: string;
+}
+
+const {
+  title,
+  description,
+  ctaHref = '/#stories',
+  ctaLabel = 'Stories',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172a3a" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="Byte-Scized Tech" href={new URL('/rss.xml', Astro.site)} />
+    <link rel="preload" href="/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <ClientRouter />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <header class="topnav">
+      <div class="topnav__in">
+        <a class="wordmark" href="/" aria-label="Byte-Scized Tech home">
+          <Logo />
+        </a>
+        <nav class="topnav__links" aria-label="Sections">
+          <a href="/#stories">Stories</a>
+          <a href="/#team">Team</a>
+          <a href="/letter/">Letter</a>
+          <a href="/#about">About</a>
+        </nav>
+        <div class="topnav__actions">
+          <a class="btn btn--primary" href={ctaHref}>{ctaLabel}</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="sitefoot">
+      <div class="sitefoot__in">
+        <div class="sitefoot__brand">
+          <a class="wordmark" href="/" aria-label="Byte-Scized Tech home"><Logo size={30} /></a>
+          <p>Byte-Scized Tech is a student magazine on technology from the Liberal Arts and Science Academy in Austin, Texas.</p>
+        </div>
+        <div>
+          <h2>Read</h2>
+          <ul>
+            <li><a href="/#stories">Stories</a></li>
+            <li><a href="/#team">Team</a></li>
+            <li><a href="/letter/">Letter</a></li>
+            <li><a href="/#about">About</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <ul>
+            <li><a href="mailto:editors@ezine.vaultless.dev">Email the editors</a></li>
+            <li><a href="/rss.xml">RSS</a></li>
+          </ul>
+        </div>
+        <p class="sitefoot__note">
+          Design draft. Layout, type and animation are still being refined.
+        </p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>
